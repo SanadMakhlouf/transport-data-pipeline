@@ -1,8 +1,14 @@
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from config import get_database_url
 
 # 5 colonnes choisies pour raw_transport :
 # - line_name          : numero de ligne affiche (ex: 124, M4)
@@ -11,7 +17,6 @@ from sqlalchemy import create_engine
 # - expected_departure : heure de passage estimee
 # - status             : statut (ON_TIME, DELAYED, cancelled...)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = PROJECT_ROOT / "data" / "raw" / "response.json"
 
 # Limite pour apprendre sans surcharger PostgreSQL (enleve plus tard)
@@ -64,9 +69,7 @@ def extract_rows(data, max_journeys=MAX_JOURNEYS):
 
 
 # Etape 1 : connexion PostgreSQL
-engine = create_engine(
-    "postgresql://postgres:root@localhost:5432/transport_db"
-)
+engine = create_engine(get_database_url())
 
 # Etape 2 : lire le JSON et creer le DataFrame
 with open(JSON_PATH, encoding="utf-8") as f:
